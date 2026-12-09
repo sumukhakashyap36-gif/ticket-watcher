@@ -1,0 +1,39 @@
+name: BookMyShow Ticket Watcher
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      test_alert:
+        description: 'Send a test ntfy.sh alert immediately'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: ticket-watcher
+  cancel-in-progress: false
+
+jobs:
+  check-tickets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    container:
+      image: mcr.microsoft.com/playwright/python:v1.49.0-noble
+      options: --ipc=host
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run ticket availability check
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TEST_ALERT: ${{ inputs.test_alert }}
+        run: |
+          if [ "${TEST_ALERT}" = "true" ]; then
+            python3 check_tickets.py --test-alert
+          else
+            python3 check_tickets.py
+          fi
