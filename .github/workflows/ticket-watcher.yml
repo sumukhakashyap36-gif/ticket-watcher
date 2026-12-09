@@ -27,6 +27,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install Python packages
+        run: pip install --break-system-packages --no-cache-dir playwright==1.49.0 requests
+
       - name: Run ticket availability check
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
